@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beroepscode Oefentoets - MBO-4</title>
+    <!-- Tailwind CSS voor een moderne, responsive vormgeving -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 py-4 px-6 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-teal-500 text-white p-2 rounded-lg shadow-md shadow-teal-100">
+                    <!-- Stethoscoop / Zorg icoon (SVG) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">Beroepscode Oefentoets</h1>
+                    <p class="text-xs text-slate-500">MBO Niveau 4 • Verpleegkundigen & Verzorgenden</p>
+                </div>
+            </div>
+            <div id="quiz-badge" class="bg-teal-50 text-teal-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-teal-100">
+                10 Vragen
+            </div>
+        </div>
+    </header>
+
+    <!-- Hoofdinhoud -->
+    <main class="max-w-3xl w-full mx-auto p-4 md:p-6 flex-grow flex flex-col justify-center">
+        
+        <!-- Startscherm -->
+        <div id="start-screen" class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-8 text-center animate-fade-in">
+            <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-4">Ben jij klaar voor de toets?</h2>
+            <p class="text-slate-600 mb-6 max-w-xl mx-auto leading-relaxed">
+                Test je kennis over de <span class="font-semibold text-teal-600">Nationale Beroepscode van Verpleegkundigen en Verzorgenden (editie 2015)</span>. 
+                Deze interactieve toets bestaat uit 10 uitdagende meerkeuzevragen gebaseerd op mbo-4 examennormen en praktijkcasussen.
+            </p>
+            
+            <div class="bg-slate-50 rounded-xl p-5 mb-8 text-left max-w-lg mx-auto border border-slate-150">
+                <h3 class="font-semibold text-slate-800 mb-2.5 text-sm uppercase tracking-wider">Wat kun je verwachten?</h3>
+                <ul class="space-y-2 text-sm text-slate-600">
+                    <li class="flex items-start gap-2">
+                        <span class="text-teal-500 mt-0.5">✔</span> Praktijkgerichte casussen (o.a. over cadeaus, social media en gewetensbezwaren).
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-teal-500 mt-0.5">✔</span> Directe feedback met uitgebreide toelichting bij elk antwoord.
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-teal-500 mt-0.5">✔</span> Scoreoverzicht en studieadvies aan het einde.
+                    </li>
+                </ul>
+            </div>
+            
+            <button onclick="startQuiz()" class="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white font-semibold px-8 py-3.5 rounded-xl transition-all shadow-lg shadow-teal-100 duration-200 active:scale-[0.98]">
+                Start de Oefentoets
+            </button>
+        </div>
+
+        <!-- Quizscherm (Standaard verborgen) -->
+        <div id="quiz-screen" class="hidden bg-white rounded-2xl shadow-xl border border-slate-100 p-5 md:p-8 flex flex-col justify-between min-h-[450px]">
+            <div>
+                <!-- Voortgang -->
+                <div class="flex items-center justify-between text-xs text-slate-400 font-semibold mb-3">
+                    <span id="question-progress-text">Vraag 1 van 10</span>
+                    <span id="score-live" class="text-teal-600">Score: 0</span>
+                </div>
+                <!-- Voortgangsbalk -->
+                <div class="w-full bg-slate-100 rounded-full h-2 mb-6 overflow-hidden">
+                    <div id="progress-bar-fill" class="bg-teal-500 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- Vraagstelling -->
+                <h2 id="question-text" class="text-lg md:text-xl font-bold text-slate-900 mb-6 leading-snug">
+                    Vraagstelling komt hier...
+                </h2>
+
+                <!-- Antwoordopties -->
+                <div id="options-container" class="space-y-3 mb-6">
+                    <!-- Opties worden dynamisch gegenereerd -->
+                </div>
+            </div>
+
+            <!-- Feedback sectie (Correct / Fout) -->
+            <div id="feedback-container" class="hidden p-4 rounded-xl mb-6 border animate-fade-in">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="p-1 rounded-full mt-0.5">
+                        <!-- SVG Icoon komt hier via JS -->
+                    </div>
+                    <div>
+                        <h4 id="feedback-title" class="font-bold text-sm">Correct!</h4>
+                        <p id="feedback-text" class="text-sm mt-1 leading-relaxed">Uitleg komt hier...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actieknoppen -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-100">
+                <button id="submit-btn" onclick="checkAnswer()" disabled class="w-full bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200">
+                    Controleer antwoord
+                </button>
+                <button id="next-btn" onclick="nextQuestion()" class="hidden w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2">
+                    Volgende vraag
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Resultatenscherm (Standaard verborgen) -->
+        <div id="result-screen" class="hidden bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-8 text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full mb-6" id="result-icon-bg">
+                <!-- SVG Resultaat icoon -->
+                <span id="result-emoji" class="text-4xl">🏆</span>
+            </div>
+            
+            <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Toets Afgerond!</h2>
+            <p id="result-feedback-main" class="text-slate-500 text-sm md:text-base max-w-md mx-auto mb-6">
+                Je hebt alle vragen beantwoord. Hieronder zie je jouw score en passend studieadvies.
+            </p>
+
+            <!-- Score Cirkel -->
+            <div class="bg-slate-50 border border-slate-150 rounded-2xl p-6 max-w-sm mx-auto mb-8">
+                <div class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">Jouw Score</div>
+                <div class="text-5xl font-extrabold text-teal-600" id="final-score">8 / 10</div>
+                <div class="text-sm font-semibold text-slate-600 mt-2" id="score-percentage">80% Goed beantwoord</div>
+                
+                <div class="w-full bg-slate-200 rounded-full h-1.5 mt-4 overflow-hidden">
+                    <div id="final-progress-bar" class="bg-teal-500 h-full rounded-full" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <!-- Studieadvies box -->
+            <div id="study-advice" class="text-left text-sm p-4 rounded-xl border max-w-lg mx-auto mb-8 bg-blue-50 border-blue-100 text-blue-800">
+                <h4 class="font-bold mb-1">Studieadvies:</h4>
+                <p id="study-advice-text">Je hebt de basis prima onder de knie! Loop de foute vragen nog eens door om er zeker van te zijn dat je elk detail van de beroepscode beheerst.</p>
+            </div>
+
+            <!-- Actieknoppen einde -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="restartQuiz()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-8 py-3.5 rounded-xl transition-all shadow-lg shadow-teal-100 duration-200 active:scale-[0.98]">
+                    Opnieuw proberen
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-400">
+        <div class="max-w-4xl mx-auto">
+            Gemaakt ter ondersteuning van MBO Zorg & Welzijn studenten • Gebaseerd op de officiële Nederlandse Beroepscode (2015)
+        </div>
+    </footer>
+
+    <!-- Quiz JavaScript Logica -->
+    <script>
+        // De 10 MBO-4 Beroepscode vragen
+        const quizData = [
+            {
+                question: "Wat is volgens de inleiding het hoofddoel van de Nederlandse Beroepscode van Verpleegkundigen en Verzorgenden?",
+                options: [
+                    "Het vastleggen van de salarisschalen, arbeidsvoorwaarden en vakantiedagen voor de zorgsector.",
+                    "Het bieden van gemeenschappelijke waarden en normen die dienen als leidraad voor professioneel handelen.",
+                    "Het gedetailleerd voorschrijven van verpleegtechnische handelingen en medische protocollen.",
+                    "Het bepalen welke medische diagnoses door een verpleegkundige gesteld mogen worden."
+                ],
+                correctIndex: 1,
+                explanation: "De beroepscode biedt ethische en praktische uitgangspunten die richting geven aan professioneel gedrag en verantwoording. Het is geen CAO of technisch handboek."
+            },
+            {
+                question: "Een cliënt is erg dankbaar voor je goede zorg en wil je een persoonlijk cadeau van grote waarde geven. Wat schrijf de beroepscode hierover voor (Artikel 2.4)?",
+                options: [
+                    "Je mag het cadeau aannemen, mits je het deelt met het hele zorgteam.",
+                    "Je accepteert geen giften, geld of geschenken die meer zijn dan een symbolisch gebaar van dank.",
+                    "Je weigert streng elk geschenk, omdat zelfs een handgeschreven bedankkaartje verboden is.",
+                    "Je mag het cadeau aannemen als de cliënt wilsbekwaam is en er zelf expliciet op aandringt."
+                ],
+                correctIndex: 1,
+                explanation: "Artikel 2.4 stelt dat je professionele grenzen moet bewaken en alleen een symbolisch gebaar (zoals een kaartje of een kleine attentie) mag aannemen om de professionele onafhankelijkheid te waarborgen."
+            },
+            {
+                question: "Volgens Artikel 1.3 ben je verantwoordelijk voor en aanspreekbaar op je eigen professionele handelen. Wat betekent dit als een arts je vraagt een handeling uit te voeren waar je professioneel niet achter staat?",
+                options: [
+                    "Je voert de opdracht direct uit, omdat de arts de eindverantwoordelijkheid draagt voor de behandeling.",
+                    "Je laat de arts beredeneerd weten waarom je niet achter de handeling staat en weigert de uitvoering.",
+                    "Je voert de handeling stiekem niet uit en rapporteert in het dossier dat de cliënt de zorg heeft geweigerd.",
+                    "Je vraagt een medestudent of stagiaire om de handeling in jouw plaats uit te voeren."
+                ],
+                correctIndex: 1,
+                explanation: "Artikel 1.3 stelt dat als je een opdracht krijgt waar je professioneel niet achter staat, je dit beredeneerd aan de opdrachtgever moet laten weten. Je kunt je eigen professionele verantwoordelijkheid namelijk nooit overdragen."
+            },
+            {
+                question: "Wat behoort er volgens Artikel 1.2 van de Beroepscode tot de 'professionele standaard'?",
+                options: [
+                    "Uitsluitend de interne regels en werktijden die de zorginstelling heeft opgesteld.",
+                    "De optelsom van richtlijnen, wetgeving, tuchtrechtuitspraken, protocollen en ethische uitgangspunten van de beroepsgroep.",
+                    "Je persoonlijke opvoeding, normen en religieuze waarden.",
+                    "Alleen de verpleegtechnische vaardigheden die je tijdens je mbo-opleiding hebt getoetst."
+                ],
+                correctIndex: 1,
+                explanation: "De professionele standaard is het geheel van richtlijnen, wetten, tuchtrecht en ethische regels die samen bepalen wat 'goed hulpverlenerschap' inhoudt."
+            },
+            {
+                question: "Je hebt wegens persoonlijke levensovertuigingen ernstige gewetensbezwaren tegen het meewerken aan een specifieke behandeling (Artikel 2.5). Wat is je plicht?",
+                options: [
+                    "Je mag direct weigeren en de cliënt zonder verdere uitleg of overdracht alleen laten.",
+                    "Je meldt je direct ziek voor de rest van je dienst om de situatie te ontwijken.",
+                    "Je maakt je bezwaren tijdig kenbaar en draagt de zorg gemotiveerd over aan een collega of leidinggevende.",
+                    "Je moet je gewetensbezwaren negeren, omdat de wens van de cliënt altijd boven je eigen waarden gaat."
+                ],
+                correctIndex: 2,
+                explanation: "Volgens Artikel 2.5 heb je het recht om op grond van gewetensbezwaren te weigeren, mits je dit tijdig meldt en de zorg gemotiveerd overdraagt aan een collega, zodat de continuïteit en veiligheid gewaarborgd blijven."
+            },
+            {
+                question: "Verpleegkundigen die in het BIG-register staan ingeschreven vallen onder het tuchtrecht. Welke rol speelt de Beroepscode bij een tuchtcollege?",
+                options: [
+                    "De beroepscode speelt geen rol, omdat het tuchtcollege uitsluitend kijkt naar de wetten in het Wetboek van Strafrecht.",
+                    "Het tuchtcollege gebruikt de beroepscode om te bepalen wat de beroepsgroep zelf beschouwt als de norm voor goed handelen.",
+                    "De beroepscode kan wetten overschrijven; als de code iets toestaat, mag de wetgever daar niet van afwijken.",
+                    "Het tuchtcollege gebruikt de code alleen als richtlijn voor ongediplomeerde helpenden en verzorgenden."
+                ],
+                correctIndex: 1,
+                explanation: "De tuchtrechter toetst of een BIG-geregistreerde zorgverlener juist heeft gehandeld. De Beroepscode weerspiegelt de professionele standaard en is daarmee de norm waartegen getoetst wordt."
+            },
+            {
+                question: "Je rapporteert in het elektronisch cliëntendossier (ECD). Wat is volgens Artikel 2.11 de juiste professionele wijze van rapporteren?",
+                options: [
+                    "Je beschrijft je eigen interpretaties en persoonlijke meningen over de cliënt, zodat collega's weten wat je van hem vindt.",
+                    "Je noteert de relevante gegevens op een objectieve en neutrale wijze.",
+                    "Je houdt de rapportage zo kort mogelijk door alleen medische metingen (zoals bloeddruk) op te schrijven.",
+                    "Je neemt alle uitspraken van de familie letterlijk over, ook als ze niet relevant zijn voor de zorgverlening."
+                ],
+                correctIndex: 1,
+                explanation: "Rapportages moeten objectief, feitelijk en neutraal zijn. Persoonlijke aannames of niet-relevante details horen niet in het dossier thuis."
+            },
+            {
+                question: "Je merkt op de afdeling dat een collega-zorgverlener herhaaldelijk tekortschiet in de zorg en handelingen verricht die schadelijk zijn voor cliënten (Artikel 3.6). Wat moet je doen?",
+                options: [
+                    "Je negeert het gedrag, want als mbo-4 student is het niet jouw taak om collega's aan te spreken.",
+                    "Je bespreekt het vermoeden direct met de familie van de cliënt om hen te waarschuwen.",
+                    "Je spreekt de betreffende collega aan op zijn of haar gedrag en escaleert indien nodig naar een leidinggevende of instantie.",
+                    "Je plaatst anoniem een waarschuwing over deze collega op social media."
+                ],
+                correctIndex: 2,
+                explanation: "De code stelt dat de cliënt beschermd moet worden. Je spreekt de collega eerst zelf aan. Als dit niet helpt of kan, meld je dit via de juiste interne kanalen (leidinggevende/vertrouwenspersoon)."
+            },
+            {
+                question: "Je bent op weg naar de supermarkt en ziet op straat iemand in elkaar zakken. Wat zegt de beroepscode over jouw rol in noodsituaties buiten werktijd (Artikel 4.4)?",
+                options: [
+                    "Je bent niet aan het werk, dus je hebt uitsluitend dezelfde plichten als iedere andere burger.",
+                    "Er wordt van jou, op basis van je professionele deskundigheid, voor zover mogelijk een actieve professionele inzet verwacht.",
+                    "Het is je verboden te helpen, omdat je buiten werktijd niet verzekerd bent via je werkgever.",
+                    "Je mag alleen eerste hulp verlenen als er een gediplomeerd arts aanwezig is die de leiding neemt."
+                ],
+                correctIndex: 1,
+                explanation: "Volgens Artikel 4.4 reikt je professionele verantwoordelijkheid verder dan je burgerplicht. Er wordt van je verwacht dat je jouw professionele kennis inzet als de situatie daarom vraagt."
+            },
+            {
+                question: "Je wilt een foto of verhaal over een bijzondere stage-ervaring op je persoonlijke Instagram- of TikTok-account plaatsen (Artikel 4.7). Waar moet je rekening mee houden?",
+                options: [
+                    "Je mag alles posten, zolang je de naam van de cliënt maar niet voluit schrijft.",
+                    "Je presenteert je op een manier die het vertrouwen in jezelf en de beroepsgroep bevordert, en deelt nooit herleidbare cliëntgegevens.",
+                    "Je mag geen foto's plaatsen, maar wel de medische casus en de reacties van de cliënt uitgebreid omschrijven.",
+                    "Je sociale media vallen volledig onder je privéleven, dus de beroepscode is hier niet op van toepassing."
+                ],
+                correctIndex: 1,
+                explanation: "Het beroepsgeheim en privacywetgeving zijn leidend. Ook buiten werktijd (op je privé-accounts) ben je verantwoordelijk voor het vertrouwen in en imago van de beroepsgroep."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOptionIndex = null;
+        let answeredQuestions = [];
+
+        // DOM Elementen
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressText = document.getElementById('question-progress-text');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+        const scoreLive = document.getElementById('score-live');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            answeredQuestions = [];
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            selectedOptionIndex = null;
+            submitBtn.disabled = true;
+            submitBtn.classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            feedbackContainer.classList.add('hidden');
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerText = currentQuestion.question;
+            
+            // Voortgang bijwerken
+            progressText.innerText = `Vraag ${currentQuestionIndex + 1} van ${quizData.length}`;
+            const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            progressBarFill.style.width = `${progressPercent}%`;
+            scoreLive.innerText = `Score: ${score}`;
+
+            // Opties vullen
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left p-4 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/20 transition-all duration-150 flex items-start gap-3 group focus:outline-none';
+                btn.onclick = () => selectOption(index);
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-6 h-6 rounded-full border border-slate-300 text-slate-500 flex items-center justify-center font-semibold text-xs group-hover:border-teal-500 group-hover:bg-teal-500 group-hover:text-white transition-all">
+                        ${String.fromCharCode(65 + index)}
+                    </span>
+                    <span class="text-sm font-medium text-slate-700 leading-tight">${option}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(index) {
+            // Voorkom wijzigingen nadat het antwoord al gecontroleerd is
+            if (!nextBtn.classList.contains('hidden')) return;
+
+            selectedOptionIndex = index;
+            submitBtn.disabled = false;
+
+            // Update styling van de geselecteerde knop
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach((btn, idx) => {
+                const badge = btn.querySelector('span');
+                if (idx === index) {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-teal-500 bg-teal-50/40 transition-all duration-150 flex items-start gap-3 focus:outline-none';
+                    badge.className = 'flex-shrink-0 w-6 h-6 rounded-full bg-teal-500 text-white flex items-center justify-center font-semibold text-xs';
+                } else {
+                    btn.className = 'w-full text-left p-4 rounded-xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/20 transition-all duration-150 flex items-start gap-3 group focus:outline-none';
+                    badge.className = 'flex-shrink-0 w-6 h-6 rounded-full border border-slate-300 text-slate-500 flex items-center justify-center font-semibold text-xs group-hover:border-teal-500 group-hover:bg-teal-500 group-hover:text-white transition-all';
+                }
+            });
+        }
+
+        function checkAnswer() {
+            if (selectedOptionIndex === null) return;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOptionIndex === currentQuestion.correctIndex;
+
+            if (isCorrect) {
+                score++;
+            }
+
+            scoreLive.innerText = `Score: ${score}`;
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+
+            // Toon antwoordkleuren
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach((btn, idx) => {
+                btn.onclick = null; // Schakel verdere kliks uit
+                const badge = btn.querySelector('span');
+                
+                if (idx === currentQuestion.correctIndex) {
+                    // Correct antwoord (altijd groen oplichten)
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/30 flex items-start gap-3 focus:outline-none';
+                    badge.className = 'flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center font-semibold text-xs';
+                } else if (idx === selectedOptionIndex) {
+                    // Gekozen maar fout antwoord
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-rose-500 bg-rose-50/30 flex items-start gap-3 focus:outline-none';
+                    badge.className = 'flex-shrink-0 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center font-semibold text-xs';
+                } else {
+                    // Andere foute antwoorden vervagen
+                    btn.className = 'w-full text-left p-4 rounded-xl border border-slate-100 opacity-50 flex items-start gap-3 focus:outline-none';
+                }
+            });
+
+            // Toon feedbackbox
+            feedbackContainer.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackContainer.className = 'p-4 rounded-xl mb-6 border border-emerald-100 bg-emerald-50 text-emerald-900 animate-fade-in';
+                feedbackTitle.innerText = "Correct geantwoord!";
+                feedbackIcon.className = "p-1 rounded-full bg-emerald-200 text-emerald-800";
+                feedbackIcon.innerHTML = `
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                `;
+            } else {
+                feedbackContainer.className = 'p-4 rounded-xl mb-6 border border-rose-100 bg-rose-50 text-rose-950 animate-fade-in';
+                feedbackTitle.innerText = "Helaas, dat is niet juist.";
+                feedbackIcon.className = "p-1 rounded-full bg-rose-200 text-rose-800";
+                feedbackIcon.innerHTML = `
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                `;
+            }
+            feedbackText.innerText = currentQuestion.explanation;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const scorePercent = Math.round((score / quizData.length) * 100);
+            document.getElementById('final-score').innerText = `${score} / ${quizData.length}`;
+            document.getElementById('score-percentage').innerText = `${scorePercent}% van de vragen is goed beantwoord`;
+            document.getElementById('final-progress-bar').style.width = `${scorePercent}%`;
+
+            const resultIconBg = document.getElementById('result-icon-bg');
+            const resultEmoji = document.getElementById('result-emoji');
+            const studyAdviceText = document.getElementById('study-advice-text');
+            const studyAdvice = document.getElementById('study-advice');
+
+            if (score === quizData.length) {
+                resultIconBg.className = "inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 bg-emerald-100 text-emerald-600";
+                resultEmoji.innerText = "🏆";
+                studyAdvice.className = "text-left text-sm p-4 rounded-xl border max-w-lg mx-auto mb-8 bg-emerald-50 border-emerald-100 text-emerald-850";
+                studyAdviceText.innerText = "Foutloze score! Uitstekend gedaan. Je beheerst de Beroepscode van Verpleegkundigen en Verzorgenden perfect op MBO-4 niveau. Je bent klaar voor de praktijk en je examens!";
+            } else if (score >= 8) {
+                resultIconBg.className = "inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 bg-teal-100 text-teal-600";
+                resultEmoji.innerText = "🌟";
+                studyAdvice.className = "text-left text-sm p-4 rounded-xl border max-w-lg mx-auto mb-8 bg-teal-50 border-teal-100 text-teal-850";
+                studyAdviceText.innerText = "Heel goed werk! Je hebt een dikke voldoende gescoord. De belangrijkste beroepsethische waarden zijn goed bij je binnengekomen. Neem de overige vragen nog even door voor die perfecte 10.";
+            } else if (score >= 6) {
+                resultIconBg.className = "inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 bg-amber-100 text-amber-600";
+                resultEmoji.innerText = "👍";
+                studyAdvice.className = "text-left text-sm p-4 rounded-xl border max-w-lg mx-auto mb-8 bg-amber-50 border-amber-100 text-amber-850";
+                studyAdviceText.innerText = "Voldoende! Je begrijpt de kernpunten van de beroepscode redelijk goed. Let vooral op bij onderwerpen zoals professionele grenzen en tuchtrecht. Lees de theorie nog eens rustig na.";
+            } else {
+                resultIconBg.className = "inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 bg-rose-100 text-rose-600";
+                resultEmoji.innerText = "📚";
+                studyAdvice.className = "text-left text-sm p-4 rounded-xl border max-w-lg mx-auto mb-8 bg-rose-50 border-rose-100 text-rose-950";
+                studyAdviceText.innerText = "Dit is helaas nog onvoldoende. De beroepscode is erg belangrijk voor je professionele handelen én voor je examens. Maak de toets nog een keer en lees de uitleg bij de foute antwoorden zorgvuldig door.";
+            }
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
